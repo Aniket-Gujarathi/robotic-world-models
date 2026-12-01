@@ -40,28 +40,27 @@ class Simulator:
     def get_state(self):
         return self.state.copy()
 
+# Generate a trajectory given an initial state and a sequence of actions
+def generate_trajectory(simulator, initial_state, actions):
+    num_steps = len(actions)
+    trajectory = np.zeros((num_steps + 1, 4))
+    trajectory[0] = simulator.reset(initial_state)
+    for i, action in enumerate(actions):
+        trajectory[i + 1] = simulator.step(action)
+    return trajectory
+
 
 if __name__ == "__main__":
     simulator = Simulator(dt=0.1)
 
     simulator.reset([0, 0, 0, 0])
+    num_steps = 100
 
-    trajectory = [simulator.get_state()]
+    t = np.arange(num_steps) * simulator.dt
+    actions = np.column_stack([np.cos(t), np.sin(t)])
 
-    for i in range(100):
-        t = i * simulator.dt
-
-        action = np.array([
-            np.cos(t),
-            np.sin(t)
-        ])
-
-        next_state = simulator.step(action)
-
-        trajectory.append(next_state)
-
-    trajectory = np.array(trajectory)
-
+    trajectory = generate_trajectory(simulator, [0, 0, 0, 0], actions)
+   
     print(trajectory.shape)
     print(trajectory[-1])
         
