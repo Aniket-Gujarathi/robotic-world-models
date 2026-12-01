@@ -1,3 +1,4 @@
+from matplotlib import image
 import numpy as np
 
 class Simulator:
@@ -56,10 +57,15 @@ class Simulator:
         radius = 2
 
         yy, xx = np.ogrid[:image_size, :image_size]
-        mask = (xx - u)**2 + (yy - v)**2 <= radius**2
-        image[mask] = 1.0
+        sigma = 1.5
 
-        return image
+        distance_squared = (xx - u)**2 + (yy - v)**2
+
+        image = np.exp(
+            -distance_squared / (2 * sigma**2)
+        )
+
+        return image.astype(np.float32)
 
 
 
