@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+
+# Virtual environment
+.venv/
+venv/
+
+# Generated datasets and checkpoints
+data/
+checkpoints/
+*.npz
+*.pth
+*.pt
+
+# IDE
+.vscode/
+.idea/
+
+# Environment variables
+.env
