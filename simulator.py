@@ -40,6 +40,30 @@ class Simulator:
     def get_state(self):
         return self.state.copy()
 
+    def render(self, image_size=64, world_limit=10.0):
+        image = np.zeros((image_size, image_size), dtype=np.float32)
+
+        x, y = self.state[:2]
+        # Convert world coordinates to pixel coordinates
+        # Normalize the world coordinates to [0, 1] range and then scale to image size
+        u = (x + world_limit) / (2 * world_limit)
+        v = (world_limit - y) / (2 * world_limit) # because image y axis points downwards
+
+        u = int(round(u * (image_size - 1)))
+        v = int(round(v * (image_size - 1)))
+
+        # Draw the robot
+        radius = 2
+
+        yy, xx = np.ogrid[:image_size, :image_size]
+        mask = (xx - u)**2 + (yy - v)**2 <= radius**2
+        image[mask] = 1.0
+
+        return image
+
+
+
+
 # Generate a trajectory given an initial state and a sequence of actions
 def generate_trajectory(simulator, initial_state, actions):
     num_steps = len(actions)
