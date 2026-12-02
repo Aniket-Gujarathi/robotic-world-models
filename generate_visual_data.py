@@ -3,6 +3,70 @@ import numpy as np
 from simulator import Simulator
 from generate_data import generate_actions
 
+NUM_TRAJECTORIES = 1000
+NUM_STEPS = 30
+IMAGE_SIZE = 64
+DT = 0.1
+
+rng = np.random.default_rng(42)
+
+def generate_visual_dataset():
+
+    simulator = Simulator(dt=DT)
+
+    observations = np.zeros(
+        (NUM_TRAJECTORIES, NUM_STEPS + 1,
+         IMAGE_SIZE, IMAGE_SIZE),
+        dtype=np.float32
+    )
+
+    states = np.zeros(
+        (NUM_TRAJECTORIES, NUM_STEPS + 1, 4),
+        dtype=np.float32
+    )
+
+    actions = np.zeros(
+        (NUM_TRAJECTORIES, NUM_STEPS, 2),
+        dtype=np.float32
+    )
+
+    i = 0
+
+    while i < NUM_TRAJECTORIES:
+
+        position = rng.uniform(-5, 5, size=2)
+        velocity = rng.uniform(-1, 1, size=2)
+
+        initial_state = np.concatenate([
+            position, velocity
+        ])
+
+        action_sequence = generate_actions(
+            NUM_STEPS, DT
+        )
+
+        trajectory_images, trajectory_states = (
+            generate_visual_trajectory(
+                simulator,
+                initial_state,
+                action_sequence
+            )
+        )
+
+        # Reject trajectories that leave the visible region
+        if np.any(
+            np.abs(trajectory_states[:, :2]) > 8.0
+        ):
+            continue
+
+        observations[i] = trajectory_images
+        states[i] = trajectory_states
+        actions[i] = action_sequence
+
+        i += 1
+
+    return observations, states, actions
+
 def generate_visual_trajectory(
     simulator,
     initial_state,
@@ -56,32 +120,23 @@ def visualize_observations(observations):
     plt.tight_layout()
     plt.show()
 
-
 if __name__ == "__main__":
 
-    simulator = Simulator(dt=0.1)
+    from pathlib import Path
 
-    initial_state = np.array([
-        0.0, 0.0, 0.5, 0.5
-    ])
+    observations, states, actions = (
+        generate_visual_dataset()
+    )
 
-    num_steps = 30
+    Path("data").mkdir(exist_ok=True)
 
-    t = np.arange(num_steps) * simulator.dt
-
-    actions = np.column_stack([
-        np.cos(t),
-        np.sin(t)
-    ])
-
-    observations, states = generate_visual_trajectory(
-        simulator,
-        initial_state,
-        actions
+    np.savez(
+        "data/visual_dataset.npz",
+        observations=observations,
+        states=states,
+        actions=actions
     )
 
     print("Observations:", observations.shape)
     print("States:", states.shape)
     print("Actions:", actions.shape)
-
-    visualize_observations(observations)
