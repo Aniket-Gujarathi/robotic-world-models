@@ -17,6 +17,21 @@ torch.manual_seed(42)
 
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
+class WeightedMSELoss(nn.Module):
+
+    def __init__(self, alpha=100.0):
+        super().__init__()
+        self.alpha = alpha
+
+    def forward(self, prediction, target):
+
+        weights = 1.0 + self.alpha * target
+
+        squared_error = (prediction - target)**2
+
+        weighted_error = weights * squared_error
+
+        return weighted_error.mean()
 
 def train_one_epoch(model, loader, criterion, optimizer):
     model.train()
@@ -79,7 +94,9 @@ def main():
         latent_dim=LATENT_DIM
     ).to(DEVICE)
 
-    criterion = nn.MSELoss()
+    criterion = nn.BCEWithLogitsLoss(
+        pos_weight=torch.tensor([100.0], device=DEVICE)
+        )
 
     optimizer = torch.optim.Adam(
         model.parameters(),
@@ -112,7 +129,7 @@ def main():
 
             torch.save(
                 model.state_dict(),
-                "checkpoints/autoencoder.pth"
+                "checkpoints/autoencoder_bce.pth"
             )
 
 

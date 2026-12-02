@@ -17,7 +17,7 @@ def main():
 
     model.load_state_dict(
         torch.load(
-            "checkpoints/autoencoder.pth",
+            "checkpoints/autoencoder_bce.pth",
             map_location=DEVICE,
             weights_only=True
         )
@@ -30,10 +30,18 @@ def main():
     ]).to(DEVICE)
 
     with torch.no_grad():
-
         latent = model.encoder(images)
+        logits = model.decoder(latent)
+        reconstructed = torch.sigmoid(logits)
+        print("Input max:", images.max().item())
 
-        reconstructed = model.decoder(latent)
+        print("Prediction min:", reconstructed.min().item())
+        print("Prediction max:", reconstructed.max().item())
+        print("Prediction mean:", reconstructed.mean().item())
+
+        print("Latent min:", latent.min().item())
+        print("Latent max:", latent.max().item())
+        print("Latent std:", latent.std().item())
 
     print("Images:", images.shape)
     print("Latent:", latent.shape)

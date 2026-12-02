@@ -14,7 +14,6 @@ class Decoder(nn.Module):
             nn.ReLU(),
 
             nn.ConvTranspose2d(16, 1, 4, 2, 1),
-            nn.Sigmoid()
         )
 
     def forward(self, z):
