@@ -1,4 +1,3 @@
-from matplotlib import image
 import numpy as np
 
 class Simulator:
@@ -93,5 +92,3 @@ if __name__ == "__main__":
    
     print(trajectory.shape)
     print(trajectory[-1])
-        
-
